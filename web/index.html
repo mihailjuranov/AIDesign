@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ландшафтный консультант</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow">Консультация по участку</p>
+      <h1>Ландшафтный дизайн</h1>
+    </div>
+    <button type="button" id="new-chat" class="ghost">Новый диалог</button>
+  </header>
+
+  <main id="thread" aria-live="polite">
+    <section id="empty" class="empty">
+      <h2>Опишите участок или приложите фотографии</h2>
+      <p>Сервер добавит базу знаний и историю этого диалога, отправит запрос в OpenAI и покажет ответ здесь.</p>
+    </section>
+  </main>
+
+  <form id="composer" class="composer">
+    <div id="token-row" class="token-row" hidden>
+      <label for="token">Токен сервера</label>
+      <input id="token" type="password" autocomplete="off" placeholder="SERVER_API_TOKEN">
+    </div>
+    <ul id="previews" class="previews"></ul>
+    <label class="sr-only" for="message">Сообщение</label>
+    <textarea id="message" rows="3" placeholder="Например: участок 6 соток, суглинок, солнце после обеда. Нужен малоуходный сад."></textarea>
+    <div class="bar">
+      <label class="file">
+        Фотографии
+        <input id="files" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+      </label>
+      <p id="hint" class="hint">Можно попросить нарисовать план. Фото: JPEG, PNG, WEBP или GIF, до 4 файлов.</p>
+      <button type="submit" id="send">Отправить</button>
+    </div>
+    <p id="status" class="status" role="alert"></p>
+  </form>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

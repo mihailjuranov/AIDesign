@@ -1,0 +1,53 @@
+from app.config import ROOT
+from app.context_store import ContextStore
+from app.errors import HttpError
+
+
+def test_shipped_context_includes_knowledge():
+    loaded = ContextStore(ROOT / "context").load()
+    names = [item["name"] for item in loaded["files"]]
+    assert names[0] == "system.md"
+    assert "knowledge/01-principles.md" in names
+    assert "Зонирование участка" in loaded["prompt"]
+    assert "ландшафтный дизайнер" in loaded["prompt"]
+
+
+def test_context_reloads_when_file_changes(tmp_path):
+    (tmp_path / "system.md").write_text("Роль дизайнера.", encoding="utf-8")
+    knowledge = tmp_path / "knowledge"
+    knowledge.mkdir()
+    article = knowledge / "note.md"
+    article.write_text("Первая версия.", encoding="utf-8")
+
+    store = ContextStore(tmp_path)
+    first = store.load()
+    assert "Первая версия." in first["prompt"]
+
+    article.write_text("Первая версия.\n\nМАРКЕР_ОБНОВЛЕНИЯ", encoding="utf-8")
+    second = store.load()
+    assert "МАРКЕР_ОБНОВЛЕНИЯ" in second["prompt"]
+    assert second["characters"] > first["characters"]
+
+
+def test_jsonl_examples_join_the_context(tmp_path):
+    (tmp_path / "system.md").write_text("Роль дизайнера.", encoding="utf-8")
+    knowledge = tmp_path / "knowledge"
+    knowledge.mkdir()
+    (knowledge / "examples.jsonl").write_text(
+        '{"user_request_ru":"Дом слева","flux_prompt_en":"Top-down plan","design_notes":"Пример 01. Участок 33 × 35 м."}\n',
+        encoding="utf-8",
+    )
+    loaded = ContextStore(tmp_path).load()
+    assert "knowledge/examples.jsonl" in [item["name"] for item in loaded["files"]]
+    assert "Дом слева" in loaded["prompt"]
+    assert "33 × 35 м" in loaded["prompt"]
+    assert "Top-down plan" in loaded["prompt"]
+
+
+def test_missing_system_file(tmp_path):
+    try:
+        ContextStore(tmp_path).load()
+    except HttpError as exc:
+        assert exc.status == 500
+    else:
+        raise AssertionError("ожидалась ошибка отсутствия system.md")

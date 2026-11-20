@@ -1,0 +1,206 @@
+:root {
+  color-scheme: light;
+  --paper: #f4efe6;
+  --panel: #fffdf8;
+  --ink: #1c2822;
+  --muted: #5d6a62;
+  --line: #e2d8c8;
+  --green: #1f6a45;
+  --green-dark: #144832;
+  --user: #e7f2ea;
+  --danger: #8d2d2d;
+  --shadow: 0 16px 40px rgba(48, 38, 22, 0.08);
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at top left, rgba(31, 106, 69, 0.08), transparent 32rem),
+    var(--paper);
+}
+
+.top, #thread, .composer {
+  width: min(860px, calc(100% - 32px));
+  margin-inline: auto;
+}
+
+.top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px 0 12px;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: var(--green);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+h1, h2 { font-family: Palatino, "Iowan Old Style", Georgia, serif; font-weight: 600; }
+h1 { margin: 0; font-size: 2rem; }
+h2 { margin: 0 0 8px; font-size: 1.6rem; }
+
+button, textarea, input { font: inherit; }
+
+.ghost, .file, #send {
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+#send {
+  border-color: transparent;
+  background: var(--green);
+  color: white;
+}
+
+#send:hover { background: var(--green-dark); }
+#send:disabled { opacity: 0.6; cursor: wait; }
+
+#thread {
+  overflow: auto;
+  padding: 12px 0 20px;
+}
+
+.empty {
+  margin-top: 8vh;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: rgba(255, 253, 248, 0.8);
+  box-shadow: var(--shadow);
+}
+
+.empty p, .hint, .who, .meta { color: var(--muted); }
+
+.message {
+  max-width: 42rem;
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.message.user {
+  margin-left: auto;
+  background: var(--user);
+}
+
+.who, .meta, .text { margin: 0; }
+.text { white-space: pre-wrap; line-height: 1.5; }
+.answer { line-height: 1.5; }
+.answer h3 { margin: 14px 0 6px; font-size: 1.05rem; }
+.answer p, .answer ul { margin: 0 0 8px; }
+.answer ul { padding-left: 1.2rem; }
+.meta { margin-top: 8px; font-size: 0.85rem; }
+
+.thumbs, .previews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thumbs img, .previews img {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #ddd;
+}
+
+.plans {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plans img {
+  width: min(100%, 720px);
+  height: auto;
+  border-radius: 12px;
+  background: white;
+  border: 1px solid var(--line);
+}
+
+.previews { margin: 0 0 10px; }
+.previews li { position: relative; }
+.previews button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(28, 40, 34, 0.78);
+  color: white;
+  cursor: pointer;
+}
+
+.composer {
+  margin-bottom: 18px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 84px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.file input { display: none; }
+.hint { flex: 1; margin: 0; font-size: 0.85rem; }
+.token-row { display: grid; gap: 6px; margin-bottom: 10px; }
+[hidden] { display: none !important; }
+.token-row input {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.status { min-height: 1.2em; margin: 8px 0 0; color: var(--muted); }
+.status.error { color: var(--danger); }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (max-width: 700px) {
+  .top, #thread, .composer { width: min(100% - 20px, 860px); }
+  .bar { align-items: stretch; flex-direction: column; }
+  h1 { font-size: 1.6rem; }
+}
