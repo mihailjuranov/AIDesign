@@ -4,6 +4,13 @@ from pathlib import Path
 from app.errors import HttpError
 
 _KNOWLEDGE_SUFFIXES = {".md", ".jsonl"}
+_IMAGE_MIME = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
+    ".gif": "image/gif",
+}
 
 
 class ContextStore:
@@ -29,8 +36,9 @@ class ContextStore:
                     if path.is_file() and path.suffix.lower() in _KNOWLEDGE_SUFFIXES
                 )
             )
+        images = _reference_paths(self.directory)
 
-        signature = self._signature_for(files)
+        signature = self._signature_for([*files, *images])
         if signature == self._signature and self._cached is not None:
             return self._cached
 
@@ -44,13 +52,33 @@ class ContextStore:
             meta.append({"name": relative, "characters": len(text)})
 
         prompt = "\n\n".join(chunks)
-        loaded = {"prompt": prompt, "files": meta, "characters": len(prompt)}
+        image_meta = [
+            {
+                "name": f"knowledge/references/{path.name}",
+                "mime": _IMAGE_MIME[path.suffix.lower()],
+                "bytes": path.stat().st_size,
+            }
+            for path in images
+        ]
+        loaded = {
+            "prompt": prompt,
+            "files": meta,
+            "characters": len(prompt),
+            "images": image_meta,
+        }
         self._signature = signature
         self._cached = loaded
         print(f"Контекст загружен: {len(meta)} файлов, {len(prompt)} символов")
         if len(prompt) > 200_000:
             print("Предупреждение: база знаний большая и целиком уходит в каждый запрос")
         return loaded
+
+    def read_reference(self, name: str) -> bytes:
+        root = (self.directory / "knowledge" / "references").resolve()
+        path = (self.directory / name).resolve()
+        if root not in path.parents or not path.is_file():
+            raise HttpError(500, "Эталонное изображение недоступно")
+        return path.read_bytes()
 
     @staticmethod
     def _signature_for(files: list[Path]) -> str:
@@ -59,6 +87,17 @@ class ContextStore:
             stat = path.stat()
             parts.append(f"{path}:{stat.st_mtime_ns}:{stat.st_size}")
         return "|".join(parts)
+
+
+def _reference_paths(directory: Path) -> list[Path]:
+    folder = directory / "knowledge" / "references"
+    if not folder.is_dir():
+        return []
+    return sorted(
+        path
+        for path in folder.iterdir()
+        if path.is_file() and path.suffix.lower() in _IMAGE_MIME
+    )
 
 
 def _read_knowledge(path: Path) -> str:

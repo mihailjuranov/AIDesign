@@ -8,6 +8,16 @@ from app.errors import HttpError
 from app.session_store import SessionStore, public_session, utc_now
 
 IMAGE_ONLY_PROMPT = "Проанализируй приложенные изображения с точки зрения ландшафтного дизайна."
+REFERENCE_DETAIL = "low"
+REFERENCE_INTRO = (
+    "Эталонные изображения базы знаний. Это не сообщение клиента. "
+    "Смотри композицию, материалы, маршруты и подписи. "
+    "Подписи и размеры относятся только к названному листу."
+)
+REFERENCE_ACK = (
+    "Эталоны базы знаний приняты. Опираюсь на их композицию и подачу. "
+    "Размеры, подписи и набор построек конкретного листа не переношу на другой участок без прямой просьбы."
+)
 
 
 def _public_images(session_id: str, images: list[dict]) -> list[dict]:
@@ -41,8 +51,14 @@ def build_api_messages(
     image_history_turns: int,
     image_detail: str,
     read_image,
+    reference_images: list[dict] | None = None,
+    read_reference=None,
 ) -> list[dict]:
     messages = [{"role": "system", "content": system_prompt}]
+    reference = _reference_message(reference_images or [], read_reference)
+    if reference is not None:
+        messages.append(reference)
+        messages.append({"role": "assistant", "content": REFERENCE_ACK})
     turns = [*history, current]
     user_indexes = [index for index, turn in enumerate(turns) if turn.get("role") == "user"]
     if image_history_turns <= 0:
@@ -66,6 +82,30 @@ def build_api_messages(
             }
         )
     return messages
+
+
+def _reference_message(images: list[dict], read_reference) -> dict | None:
+    if not images or read_reference is None:
+        return None
+    parts: list[dict] = [{"type": "text", "text": REFERENCE_INTRO}]
+    for image in images:
+        parts.append({"type": "text", "text": image["name"]})
+        try:
+            raw = read_reference(image["name"])
+        except (HttpError, OSError, KeyError):
+            parts.append({"type": "text", "text": "(Эталонное изображение недоступно.)"})
+            continue
+        encoded = base64.b64encode(raw).decode("ascii")
+        parts.append(
+            {
+                "type": "image_url",
+                "image_url": {
+                    "url": f"data:{image['mime']};base64,{encoded}",
+                    "detail": REFERENCE_DETAIL,
+                },
+            }
+        )
+    return {"role": "user", "content": parts}
 
 
 def _user_content(turn: dict, *, include_images: bool, image_detail: str, read_image) -> str | list[dict]:
@@ -164,6 +204,8 @@ class ChatService:
                 image_history_turns=self.settings.image_history_turns,
                 image_detail=self.settings.image_detail,
                 read_image=lambda image: self.session_store.read_image(session_id, image),
+                reference_images=context.get("images") or [],
+                read_reference=self.context_store.read_reference,
             )
             result = await self.complete(payload)
             reply, image_prompt = split_image_prompt(result["text"])

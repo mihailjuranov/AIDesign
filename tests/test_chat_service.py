@@ -59,6 +59,31 @@ def test_server_context_and_history_are_sent(tmp_path):
     assert sessions.read_image(first["sessionId"], stored["messages"][2]["images"][0]) == PNG
 
 
+def test_reference_images_are_sent_before_the_user(tmp_path):
+    seen = []
+
+    async def complete(messages):
+        seen.append(messages)
+        return {"text": "Дорожка вдоль забора.", "model": "fake", "usage": None}
+
+    service, _sessions = _service(tmp_path, complete)
+    references = tmp_path / "context" / "knowledge" / "references"
+    references.mkdir()
+    (references / "board.png").write_bytes(PNG)
+
+    asyncio.run(service.handle_chat("Куда поставить дорожку?", None, []))
+
+    assert seen[0][1]["role"] == "user"
+    content = seen[0][1]["content"]
+    assert any(part.get("type") == "text" and "Эталонные изображения" in part["text"] for part in content)
+    assert any(
+        part.get("type") == "image_url" and part["image_url"]["url"].startswith("data:image/png;base64,")
+        for part in content
+    )
+    assert seen[0][2]["role"] == "assistant"
+    assert seen[0][3]["content"] == "Куда поставить дорожку?"
+
+
 def test_old_images_are_omitted_and_failed_call_is_not_stored(tmp_path):
     seen = []
 

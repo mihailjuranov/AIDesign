@@ -98,7 +98,11 @@ def create_app(
     async def context(request: Request, full: int = 0):
         _guard(request, settings, limiter, rate_limit=False)
         loaded = context_store.load()
-        body = {"files": loaded["files"], "characters": loaded["characters"]}
+        body = {
+            "files": loaded["files"],
+            "images": loaded.get("images") or [],
+            "characters": loaded["characters"],
+        }
         if full:
             body["prompt"] = loaded["prompt"]
         return body

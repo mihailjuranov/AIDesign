@@ -8,8 +8,16 @@ def test_shipped_context_includes_knowledge():
     names = [item["name"] for item in loaded["files"]]
     assert names[0] == "system.md"
     assert "knowledge/01-principles.md" in names
+    assert "knowledge/04-ilyasova-dovletyarova-2008.md" in names
+    assert "knowledge/05-reference-boards.md" in names
     assert "Зонирование участка" in loaded["prompt"]
     assert "ландшафтный дизайнер" in loaded["prompt"]
+    assert "Ильясова" in loaded["prompt"]
+    assert "Цветущий бор" in loaded["prompt"]
+    image_names = [item["name"] for item in loaded["images"]]
+    assert "knowledge/references/03-aleksandra-plan.jpg" in image_names
+    assert "knowledge/references/06-tikhaya-zavod.jpg" in image_names
+    assert len(image_names) == 6
 
 
 def test_context_reloads_when_file_changes(tmp_path):
