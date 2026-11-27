@@ -10,6 +10,10 @@ def test_shipped_context_includes_knowledge():
     assert "knowledge/01-principles.md" in names
     assert "knowledge/04-ilyasova-dovletyarova-2008.md" in names
     assert "knowledge/05-reference-boards.md" in names
+    assert "knowledge/06-svod-pravil-2026-11-23.md" in names
+    assert "knowledge/07-plan-check-buildings-paths.md" in names
+    assert "Участок в деталях" in loaded["prompt"]
+    assert "Отмостка жилого дома по умолчанию 1,2 м" in loaded["prompt"]
     assert "Зонирование участка" in loaded["prompt"]
     assert "ландшафтный дизайнер" in loaded["prompt"]
     assert "Ильясова" in loaded["prompt"]
