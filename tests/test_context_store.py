@@ -12,8 +12,14 @@ def test_shipped_context_includes_knowledge():
     assert "knowledge/05-reference-boards.md" in names
     assert "knowledge/06-svod-pravil-2026-11-23.md" in names
     assert "knowledge/07-plan-check-buildings-paths.md" in names
+    assert "knowledge/08-five-variants-errors.md" in names
+    assert "knowledge/09-five-variants-prompt.md" in names
+    assert "knowledge/10-house29-components.md" in names
     assert "Участок в деталях" in loaded["prompt"]
+    assert "HOUSE_29_ROOT" in loaded["prompt"]
+    assert "9,1 м — проектный размер для этой посадки" in loaded["prompt"]
     assert "Отмостка жилого дома по умолчанию 1,2 м" in loaded["prompt"]
+    assert "пять разных исправленных проектов" in loaded["prompt"]
     assert "Зонирование участка" in loaded["prompt"]
     assert "ландшафтный дизайнер" in loaded["prompt"]
     assert "Ильясова" in loaded["prompt"]
@@ -21,7 +27,12 @@ def test_shipped_context_includes_knowledge():
     image_names = [item["name"] for item in loaded["images"]]
     assert "knowledge/references/03-aleksandra-plan.jpg" in image_names
     assert "knowledge/references/06-tikhaya-zavod.jpg" in image_names
-    assert len(image_names) == 6
+    assert "knowledge/references/08-variant-01.jpg" in image_names
+    assert "knowledge/references/08-variant-05.jpg" in image_names
+    assert "knowledge/references/10-house29-siting-01.jpg" in image_names
+    assert "knowledge/references/10-house29-twilight-pines.jpg" in image_names
+    assert "knowledge/references/10-house29-walk-markup.jpg" in image_names
+    assert len(image_names) == 31
 
 
 def test_context_reloads_when_file_changes(tmp_path):
